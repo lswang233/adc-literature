@@ -1,0 +1,61 @@
+name: 每日更新 ADC 文献与网站
+on:
+  schedule:
+    # Asia/Shanghai 08:37, UTC 00:37
+    - cron: '37 0 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions: {}
+concurrency:
+  group: adc-pages
+  cancel-in-progress: false
+
+jobs:
+  index:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Test classification and data safety
+        run: python3 -B -m unittest discover -s scripts
+      - name: Search public sources and merge new entries
+        if: github.event_name != 'push'
+        run: python3 -B -u scripts/update.py
+      - name: Validate site and archive the data snapshot
+        run: |
+          node --check app.js
+          node --check records.js
+          node --check updates.js
+          python3 -B scripts/check.py
+          git add -- updates.js README.md
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "更新 ADC 检索数据和今日新增"
+            git push origin HEAD:main
+          fi
+          mkdir _site
+          cp index.html app.js style.css records.js updates.js NOTICE.txt .nojekyll _site/
+      - name: Upload public files only
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+  deploy:
+    needs: index
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the newly built index
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

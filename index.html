@@ -2,16 +2,22 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>ADC 文献索引 · 1990–2026</title>
+<title>ADC 文献索引 · 每日更新</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="description" content="检索 ADC 相关会议、期刊与博士论文，比较采样率、分辨率、功耗、SNDR、SFDR 与 FoM，按架构和校准算法筛选。">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="public"><main>
-<header><div><div class="overline">1990 — 2026　/　ADC RESEARCH LIBRARY</div><h1>ADC 文献索引</h1>
-<p>会议、期刊、博士论文及课程　·　快照 2026-12-18</p></div>
+<header><div><div class="overline">1990 — 至今　/　ADC RESEARCH LIBRARY</div><h1>ADC 文献索引</h1>
+<p id="baseDate">会议、期刊、博士论文及课程　·　快照 2026-12-18</p></div>
 <nav><a href="https://github.com/lswang233/adc-literature#readme" target="_blank" rel="noopener">GitHub 与说明 ↗</a><button id="csv">导出题录 CSV</button><button id="ris">导出 RIS 引文</button></nav></header>
+<section class="daily" id="dailySection" aria-labelledby="dailyHeading">
+ <div class="dailyHead"><h2 id="dailyHeading">今日新增　<b id="todayCount">—</b> 条</h2><span id="todayDate"></span><span id="checked"></span></div>
+ <div id="todayPreview"></div>
+ <div class="dailyTools"><button id="show-today">查看今日</button><button id="show-week">近 7 天</button><button id="show-month">近 30 天</button><button id="show-candidate">自动重点候选</button><a href="https://github.com/lswang233/adc-literature/actions/workflows/daily.yml" target="_blank" rel="noopener">更新记录 ↗</a></div>
+ <small>按本站首次收录日统计，含补录。上线日期仅在出版方提供时标注。<span id="warn" role="status"></span></small>
+</section>
 <div id="tiles" class="tiles"></div>
 <nav class="jump"><button id="focus">高速与校准重点</button><button id="degree">博士论文</button><button id="recent">按最新发表浏览</button><button id="group">分类目录</button><button id="tools">本地阅读与评议</button><button id="help">检索帮助</button></nav>
 <details id="catalog" class="drawer"><summary>按架构、校准方法、机构、作者或指标浏览</summary>
@@ -62,9 +68,10 @@
 <div id="results"><span id="boot">正在载入题录与筛选条件…</span></div>
 <div class="pager"><span id="pages"></span><span><button id="p2">上一页</button><button id="n2">下一页</button><a href="#tiles">回到筛选</a></span></div>
 </div>
-<footer><small>ADC 文献索引　·　数据快照　2026-12-18　·　<a href="NOTICE.txt">来源与许可</a>　·　<a href="https://github.com/lswang233/adc-literature" rel="noopener" target="_blank">GitHub ↗</a></small></footer>
+<footer><small>ADC 文献索引　·　北京时间每日检查　·　<a href="NOTICE.txt">来源与许可</a>　·　<a href="https://github.com/lswang233/adc-literature" rel="noopener" target="_blank">GitHub ↗</a></small></footer>
 </main>
 <noscript>请启用 JavaScript 以使用检索与筛选。</noscript>
 <script src="records.js"></script>
+<script src="updates.js"></script>
 <script src="app.js"></script>
 </body></html>

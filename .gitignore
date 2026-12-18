@@ -8,3 +8,9 @@
 !/records.js
 !/NOTICE.txt
 !/README.md
+!/updates.js
+!/.github/
+!/.github/workflows/
+!/.github/workflows/daily.yml
+!/scripts/
+!/scripts/*.py

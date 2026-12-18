@@ -4,14 +4,62 @@ const root=document.querySelector('main');
 const initialView=root.innerHTML;
 function start(db,personal=false){
  document.body.classList.toggle('public',!personal);
- if(personal)root.innerHTML=initialView;
+ if(personal){
+   root.innerHTML=initialView;
+   el('baseDate').textContent='本地模式 · 当前显示导入文件中的记录';
+   clearInterval(window.dayTimer);
+ }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const canon=s=>s.normalize('NFKC').toLowerCase().replace(/[‐‑–—−]/g,'-').replace(/∆/g,'δ');
 const choices=(id,list)=>list.forEach(s=>el(id).add(new Option(s,s)));
 choices("v",[...new Set(db.map(r=>r.v))].sort());
-choices('y',Array.from({length:37},(_,i)=>2026-i));
+choices('y',[...new Set(db.map(r=>r.y))].sort((a,b)=>b-a));
 choices("k",[...new Set(db.map(r=>r.kind))].sort());
 choices('arch',['频率交织','时间交织','SAR','流水线','ΔΣ','Flash','噪声整形','VCO','时间域','单斜率','折叠','时序偏斜','增益','失调','电容或 DAC 失配','前台','后台','免校准']);
+// A record's addition date is distinct from its publication and registration dates.
+const feed=window.ADC_UPDATES||{entries:[],sources:{}};
+const beijingDate=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+const addedDate=r=>r.added||(r.today||'').slice(0,10);
+let todayBJ=beijingDate(),dailyMode='';
+const daysOld=r=>addedDate(r)?Math.round((Date.parse(todayBJ)-Date.parse(addedDate(r)))/86400000):Infinity;
+function inPeriod(r,key){
+ if(!key)return true;
+ if(key==='candidate')return !!r.autoFocus;
+ const age=daysOld(r);return age>=0&&age<(key==='today'?1:key==='week'?7:30);
+}
+function dailyDates(r){
+ const day=addedDate(r);
+ if(!day)return '';
+ const labels=['首次收录 '+day];
+ if(r.online)labels.push('在线发表 '+r.online);
+ if(r.registered||r.today)labels.push('DOI 登记 '+(r.registered||r.today).slice(0,10));
+ return '<div class="stamp">'+esc(labels.join('　·　'))+'</div>'
+}
+function showDaily(){
+ const entries=db.filter(r=>inPeriod(r,'today')),check=(feed.checkedAt||'').slice(0,16).replace('T',' ');
+ const missing=Object.keys(feed.sources||{}).filter(k=>!feed.sources[k].ok);
+ el('dailySection').hidden=personal;
+ if(personal)return;
+ el('todayCount').textContent=entries.length.toLocaleString('en');
+ el('todayDate').textContent=todayBJ+' · 北京时间';
+ el('checked').textContent=check?'上次检查 '+check:'尚未完成首次检查';
+ el('warn').textContent=missing.length?'未更新 '+missing.join('、')+'，已保留原数据。':'';
+ el('baseDate').textContent='会议、期刊、博士论文及课程　·　每日更新';
+ el('todayPreview').innerHTML=entries.length?entries.slice(0,3).map(r=>'<div class="freshLine"><strong>'+esc(r.v)+'</strong><a rel="noopener" target="_blank" href="'+esc(r.url)+'">'+esc(r.t)+'</a></div>').join(''):'<span>'+(!check||check.slice(0,10)<todayBJ?'今天尚未完成检查，可先查看最近 7 天。':'本次检查没有新收录的题录。')+'</span>';
+ for(const [id,label]of [['today','查看今日'],['week','近 7 天'],['month','近 30 天'],['candidate','自动重点候选']]){
+    const b=el('show-'+id);
+    b.textContent=label+' · '+db.filter(r=>inPeriod(r,id)).length;
+    b.setAttribute('aria-pressed',String(id===dailyMode));
+    b.onclick=()=>{const key=dailyMode===id?'':id;el('reset').click();dailyMode=key;showDaily();filter();el('dailySection').scrollIntoView()}
+ }
+}
+function refreshDay(){
+ if(beijingDate()!==todayBJ){
+   todayBJ=beijingDate();showDaily();if(dailyMode)filter()
+ }
+}
+
+
 const modes=[['全部题录',r=>true],['高速线索',r=>!!r.h],['校准线索',r=>!!r.c],['高速与校准',r=>!!r.h&&!!r.c],['开放许可',r=>!!r.oa]];
 let mode=0,page=0,subset=[],size=32;
 db.forEach(r=>{r.query=canon([r.v,r.container,r.t,r.doi,r.art,r.authors,r.arch,r.topics,r.kind,r.why,r.alias,r.aliasdoi,r.summary,r.cue,JSON.stringify(r.am),JSON.stringify(r.cm),r.org.join(' '),r.who.join(' '),r.kw,r.tutor].join(' '));r.dt=100*r.y+(Number(r.m)||0)});
@@ -254,17 +302,17 @@ el('exportIdeas').onclick=()=>{
 
 function link(r){
 const dt=esc(r.y)+(r.m.length===2?' / '+esc(r.m):' · 月份待定');
-const labels=[['green',r.today?'新登记 · '+r.today:''],['',r.kind],['green',r.h?'高速 · '+r.h:''],['gold',r.c?'校准 · '+r.c:''],['',r.arch],['',r.topics],['green',r.oa?'开放许可':'']].filter(z=>z[1]).map(([cl,s])=>'<span class="'+cl+'">'+esc(s)+'</span>').join('');
+const labels=[['green',addedDate(r)===todayBJ?'今日新增':''],['gold',r.autoFocus?'自动重点候选':''],['',r.kind],['green',r.h?'高速 · '+r.h:''],['gold',r.c?'校准 · '+r.c:''],['',r.arch],['',r.topics],['green',r.oa?'开放许可':'']].filter(z=>z[1]).map(([cl,s])=>'<span class="'+cl+'">'+esc(s)+'</span>').join('');
 const source=r.pdf?'IEEE 原文页':r.url.includes('cnki.com.cn')?'知网详情 ↗':'来源详情 ↗';
 const title=r.url?'<a class="title" target="_blank" rel="noopener" href="'+esc(r.url)+'">'+esc(r.t)+'</a>':'<strong>'+esc(r.t)+'</strong>';
 const au=r.who.length?picks(r.who,'who'):esc(r.authors||'未提供作者');
 const org=r.org.length?picks(r.org,'org'):'署名待补';
 const mentor=r.tutor?'<small>　导师</small>'+picks(facetVals(r,'tutor'),'tutor'):'';
-return '<article><div class="venue"><strong>'+esc(r.v)+'</strong><small class="period">'+dt+'</small></div><div>'+title+'<div class="by" title="'+esc(r.authors)+'"><small>作者</small>'+au+mentor+'</div><div class="aff" title="'+esc(r.osrc||"")+'"><small>'+(r.v==='博士论文'?'授予单位':'机构')+'</small>'+org+'</div><div class="id">'+esc(r.doi||r.kw||"")+'</div><div class="labels" title="'+esc(r.why||"")+'">'+labels+'</div>'+methodBlock(r)+paperMetrics(r)+'</div><div class="links">' + localLink(r) + ''+(r.pdf?'<a class="pdf" target="_blank" rel="noopener" href="'+esc(r.pdf)+'">IEEE PDF ↗</a>':'')+(r.url?'<a target="_blank" rel="noopener" href="'+esc(r.url)+'">'+source+'</a>':'')+'</div></article>';
+return '<article><div class="venue"><strong>'+esc(r.v)+'</strong><small class="period">'+dt+'</small></div><div>'+title+'<div class="by" title="'+esc(r.authors)+'"><small>作者</small>'+au+mentor+'</div><div class="aff" title="'+esc(r.osrc||"")+'"><small>'+(r.v==='博士论文'?'授予单位':'机构')+'</small>'+org+'</div><div class="id">'+esc(r.doi||r.kw||"")+'</div>'+dailyDates(r)+'<div class="labels" title="'+esc(r.why||"")+'">'+labels+'</div>'+methodBlock(r)+paperMetrics(r)+'</div><div class="links">' + localLink(r) + ''+(r.pdf?'<a class="pdf" target="_blank" rel="noopener" href="'+esc(r.pdf)+'">IEEE PDF ↗</a>':'')+(r.url?'<a target="_blank" rel="noopener" href="'+esc(r.url)+'">'+source+'</a>':'')+'</div></article>';
 }
 function render(){
 const visible=tableView?points:subset;let n=visible.length, end=Math.min(n,(page+1)*size);
-el('info').innerHTML='<b>'+n.toLocaleString('en')+(tableView?' 行 · '+subset.length+' 篇':' 条')+'</b>'+(n?'　显示 '+(page*size+1)+'–'+end:'');
+el('info').innerHTML=(dailyMode?'<span class="rangeLabel">'+({today:'今日新增',week:'近 7 天',month:'近 30 天',candidate:'自动重点候选'})[dailyMode]+'</span> ':'')+'<b>'+n.toLocaleString('en')+(tableView?' 行 · '+subset.length+' 篇':' 条')+'</b>'+(n?'　显示 '+(page*size+1)+'–'+end:'');
 el('results').innerHTML=(tableView?(n?tableHTML(visible.slice(page*size,end)):null):subset.slice(page*size,end).map(link).join(''))||'<div class="empty">没有符合条件的题录，请调整搜索词或重置筛选。</div>';
 
 el('pages').textContent=n?'第 '+(page+1)+' / '+Math.ceil(n/size)+' 页':'没有结果';
@@ -274,12 +322,12 @@ for(const id of ['next','n2'])el(id).disabled=end>=n;
 function filter(){
 const words=canon(el('q').value.trim()).split(/\s+/),v=el('v').value,y=el('y').value,k=el('k').value,a=el('arch').value;
 const local=el('availability').value, tests=dimensions.map(check);
-const approvedMethod=methodFilters(),approvedReview=reviewFilter();subset=db.filter(r=>approvedReview(r)&&approvedMethod(r)&&tests.every(fn=>fn(r))&&(!local||onDisk(r)===(local==='yes'))&&modes[mode][1](r)&&(!v||v===r.v)&&(!y||y==r.y)&&(!k||k===r.kind)&&(!a||(r.arch+' / '+r.topics).split(' / ').includes(a))&&words.every(w=>r.query.includes(w)));
+const approvedMethod=methodFilters(),approvedReview=reviewFilter();subset=db.filter(r=>inPeriod(r,dailyMode)&&approvedReview(r)&&approvedMethod(r)&&tests.every(fn=>fn(r))&&(!local||onDisk(r)===(local==='yes'))&&modes[mode][1](r)&&(!v||v===r.v)&&(!y||y==r.y)&&(!k||k===r.kind)&&(!a||(r.arch+' / '+r.topics).split(' / ').includes(a))&&words.every(w=>r.query.includes(w)));
 arrange();
 page=0;render();
 }
 el('tiles').onclick=e=>{let item=e.target.closest('button');if(item){mode=Number(item.dataset.i);tile();filter()}};
-el('reset').onclick=()=>{resetPerf(true);clearMethods();for(let i of ['q','v','y','k','arch','availability',...dimensions])el(i).value='';el('order').value='f';mode=0;tile();for(const f of dimensions)el(f).oninput()};
+el('reset').onclick=()=>{dailyMode='';showDaily();resetPerf(true);clearMethods();for(let i of ['q','v','y','k','arch','availability',...dimensions])el(i).value='';el('order').value='f';mode=0;tile();for(const f of dimensions)el(f).oninput()};
 for(let i of ['v','y','k','arch','order','availability'])el(i).onchange=filter;
 el('q').oninput=filter;
 for(let i of ['prev','p2','next','n2'])el(i).onclick=()=>{page+=i[0]==='p'?-1:1;render();el('tiles').scrollIntoView()};
@@ -374,7 +422,7 @@ el('ris').onclick=()=>{
  download('ADC-'+subset.length+'.ris',ris,'application/x-research-info-systems;charset=utf-8')
 };
 el('csv').onclick=()=>{
- const lines=[['题名','年份','月份','来源','出版物','作者','署名机构','导师','文献编号','DOI','原文入口','架构与实现','误差与校准','重点'],...subset.map(r=>[r.t,r.y,r.m,r.v,r.container,r.authors,r.org.join('；'),r.tutor,r.art,r.doi,r.url,mark(r.am),mark(r.cm),r.focus?'是':''])];
+ const lines=[['题名','年份','月份','来源','出版物','作者','署名机构','导师','文献编号','DOI','原文入口','架构与实现','误差与校准','重点','首次收录日','DOI 登记（北京时间）','在线发表日'],...subset.map(r=>[r.t,r.y,r.m,r.v,r.container,r.authors,r.org.join('；'),r.tutor,r.art,r.doi,r.url,mark(r.am),mark(r.cm),r.focus?'是':r.autoFocus?'自动候选':'',addedDate(r),r.registered||r.today||'',r.online||''])];
  const csv=v=>{let s=String(v??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
  download('ADC-'+subset.length+'.csv','\ufeff'+lines.map(a=>a.map(csv).join(',')).join('\r\n'),'text/csv;charset=utf-8')
 };
@@ -416,6 +464,9 @@ el('rvOpen').checked=initial.get('expand')==='1';
 if(initial.has('summarySrc'))el('summarySrc').value=initial.get('summarySrc');
 for(const f of [...dimensions,'q','v','arch','y','availability'])if(initial.has(f))el(f).value=initial.get(f);
 if(initial.get('mode')==='both')mode=3;
+if(!personal&&['today','week','month','candidate'].includes(initial.get('mode')))dailyMode=initial.get('mode');
+if(!personal)window.dayTimer=setInterval(refreshDay,60000);
+showDaily();
 for(let id of [...rangesUI,'order'])if(initial.has(id))el(id).value=initial.get(id);
 if(initial.get('view')==='perf')tableView=true;
 for(const [k] of cols)for(const pre of ['lo','hi'])if(initial.has(pre+k)){el(pre+k).value=initial.get(pre+k);el('advanced').open=true}
@@ -425,9 +476,9 @@ el('fold').onclick=()=>{
  b.textContent=more?'收起详细筛选':'展开机构、方法与数值筛选';b.setAttribute('aria-expanded',String(more))
 };
 el('fold').setAttribute('aria-expanded','false');
-if(location.search.length>1||personal)el('fold').click();
+if((location.search.length>1&&!dailyMode)||personal)el('fold').click();
 localTotal();tile();filter();
 if(initial.get('example')==='fast')el('samplePerf').click();
 }
-if(window.ADC_DATA?.length)start(window.ADC_DATA);
+if(window.ADC_DATA?.length)start([...(window.ADC_UPDATES?.entries||[]),...window.ADC_DATA]);
 else el('boot').textContent='未载入题录。请重新加载本页。';

@@ -2,6 +2,7 @@ ADC 文献索引 · 题录与性能数据来源
 
 IEEE Xplore    https://ieeexplore.ieee.org/
 中国知网博士论文库    https://cdmd.cnki.com.cn/
+Crossref DOI 登记及出版元数据    https://www.crossref.org/
 OpenAlex 署名与文献元数据    https://openalex.org/
 论文与学位论文的题名、署名与原文权利归相应权利人。仅提供题录、指标与访问入口，全文获取条件由各出版平台决定。
 部分分类和性能指标由题录和公开资料提取，可能遗漏或误判。不同工作点应分开比较，引用请以原文为准。
