@@ -1,0 +1,10 @@
+# Keep only public site sources in this repository.
+*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/style.css
+!/app.js
+!/records.js
+!/NOTICE.txt
+!/README.md

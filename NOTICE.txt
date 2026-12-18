@@ -1,0 +1,39 @@
+ADC 文献索引 · 题录与性能数据来源
+
+IEEE Xplore    https://ieeexplore.ieee.org/
+中国知网博士论文库    https://cdmd.cnki.com.cn/
+OpenAlex 署名与文献元数据    https://openalex.org/
+论文与学位论文的题名、署名与原文权利归相应权利人。仅提供题录、指标与访问入口，全文获取条件由各出版平台决定。
+部分分类和性能指标由题录和公开资料提取，可能遗漏或误判。不同工作点应分开比较，引用请以原文为准。
+
+B. Murmann, "ADC Performance Survey 1997-2026," [Online]. Available: https://github.com/bmurmann/ADC-survey.
+Original source: https://github.com/bmurmann/ADC-survey/blob/main/xls/ADCsurvey_latest.xlsx
+
+BSD 3-Clause License
+
+Copyright (c) 2022, Boris Murmann
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

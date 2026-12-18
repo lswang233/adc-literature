@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ADC 文献索引 · 1990–2026</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="description" content="检索 ADC 相关会议、期刊与博士论文，比较采样率、分辨率、功耗、SNDR、SFDR 与 FoM，按架构和校准算法筛选。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="public"><main>
+<header><div><div class="overline">1990 — 2026　/　ADC RESEARCH LIBRARY</div><h1>ADC 文献索引</h1>
+<p>会议、期刊、博士论文及课程　·　快照 2026-12-18</p></div>
+<nav><a href="https://github.com/lswang233/adc-literature#readme" target="_blank" rel="noopener">GitHub 与说明 ↗</a><button id="csv">导出题录 CSV</button><button id="ris">导出 RIS 引文</button></nav></header>
+<div id="tiles" class="tiles"></div>
+<nav class="jump"><button id="focus">高速与校准重点</button><button id="degree">博士论文</button><button id="recent">按最新发表浏览</button><button id="group">分类目录</button><button id="tools">本地阅读与评议</button><button id="help">检索帮助</button></nav>
+<details id="catalog" class="drawer"><summary>按架构、校准方法、机构、作者或指标浏览</summary>
+<div class="aux"><select aria-label="浏览维度" id="facetKind"><option value="af">架构或模块</option><option value="cf">误差与校准方式</option><option value="asub">架构方法</option><option value="csub">校准算法</option><option value="org">机构</option><option value="who">学者</option><option value="tutor">博士导师</option><option value="speed">采样率</option><option value="resolution">分辨率</option></select><input type=search id=facetText placeholder="筛选名称" aria-label="在目录内查找"><small id="dirCount"></small></div>
+<div id="facetBody"></div><button id="facetNext">显示更多</button></details>
+<details id="library" class="drawer"><summary id="privateLabel">本地模式 · 仅在此标签页读取文件</summary>
+<p>可选取自己的离线版「打开文献索引.html」恢复方法简述、个人评议和本地条目。网页仅读取其中的题录 JSON，不运行导入文件的脚本。导入后将替换当前视图，刷新即可清除。</p>
+<div class="aux"><button id="importBtn">选择本地索引</button><input hidden id=pickIndex type=file accept=".html,.htm"><button id=forget>清除本地内容</button><b id="importState" role=status></b></div>
+<p>若要阅读本地 PDF，可选取以文献编号命名的文件，如 10747403.pdf，也可选择整个文件夹。匹配在浏览器内完成。仍可从出版方入口按你的访问权限获取原文。</p>
+<div class="aux"><button id=addPdf>选择 PDF</button><input hidden multiple type=file accept=".pdf" id=pdfs><button id=addDir>选择本地文件夹</button><input hidden multiple type=file webkitdirectory id=folder>
+<strong id="localCount"></strong><select id="availability" aria-label="本地文件状态"><option value="">全部状态</option><option value="yes">已匹配本地 PDF</option><option value="no">未匹配</option></select><small id=localStamp role=status></small></div>
+</details>
+<details id="guide" class="drawer"><summary>检索技巧和指标口径</summary>
+<p>多个词用空格分隔，需在同一篇记录中同时匹配。作者和机构可选建议项精确筛选。方法按篇计数，一篇可有多个标签。重点集是人工选集，范围小于“高速与校准”的线索交集。</p>
+<p>展开“数值筛选”设置上下限。采样率和功耗可切换单位，同一行工作点须同时满足所有数值条件。点击对比表表头排序。题录 CSV 和 RIS 按篇导出，匹配数据 CSV 按工作点导出。无数值表示未收录。</p>
+<p>数据包含 IEEE Xplore、知网博士论文、OpenAlex 及 B. Murmann 的 <a href="https://github.com/bmurmann/ADC-survey" target="_blank" rel="noopener">ADC Performance Survey</a>。<a href="NOTICE.txt" target="_blank" rel="noopener">来源与许可</a>。分类与指标有自动整理成分，引用前请核对原文。公开版不收录本地全文、文件清单或私人评议。</p></details>
+
+<div class="box">
+<div class="bar"><input id="q" type="search" aria-label="搜索论文" placeholder="题名、作者、DOI、架构、校准方法…">
+<select id="v" aria-label="来源"><option value="">全部来源</option></select>
+<select id="y" aria-label="年份"><option value="">全部年份</option></select>
+<select id="k" aria-label="相关性"><option value="">全部类别</option></select>
+<select id="arch" aria-label="技术"><option value="">全部技术</option></select>
+<button id="reset">重置</button></div>
+<button id="fold">展开机构、方法与数值筛选</button><div class="facet"><label>机构<input type="search" id="org" list="orgList" autocomplete="off" placeholder="西电、清华、TU Delft…"></label><datalist id="orgList"></datalist><label>学者<input type="search" id="who" list="whoList" autocomplete="off" placeholder="朱樟明、Nan Sun、Murmann…"></label><datalist id="whoList"></datalist><label>博士导师<input type="search" id="tutor" list="tutorList" autocomplete="off" placeholder="仅检索博士论文导师"></label><datalist id="tutorList"></datalist></div>
+<section id="methods" aria-label="架构、方法与创新"><div class="methodhead"><b>架构方法与校准算法</b>
+ <button id="methodsJump">按方法浏览</button>
+ <button id="wipeMethods">清除方法条件</button><button id="exportIdeas" class="private">导出简述与评议</button></div>
+ <div class="methodgrid"><label>架构 / 模块<select id="af"></select></label><label>具体实现方法<select id="asub"></select></label>
+ <label>误差类型 / 校准方式<select id="cf"></select></label><label>算法 / 处理方法<select id="csub"></select></label>
+ <label>收录范围<select id="summarySrc"><option value="">全部简述</option><optgroup label="整理范围"><option value="key">高速与校准重点</option><option value="detail">逐篇整理</option><option value="auto">自动提炼</option></optgroup><optgroup label="资料来源"><option value="公开摘要">公开摘要</option><option value="本地 PDF">本地 PDF</option><option value="仅题名">仅题名</option><option value="题名与关键词">题名与关键词</option><option value="公开补充资料">公开补充资料</option></optgroup></select></label></div>
+<small>按论文统计方法标签。先选架构或误差可以缩小子类列表，也可直接选择算法。</small><div class="revfilters private"><b>方法评议</b>
+ <label><select id="rvType" aria-label="评议范围"><option value="">全部评议</option><option value="focus">重点详析</option><option value="local">有重点 PDF 页码</option><option value="limited">仅题名或关键词</option><option value="5">逐条补充分析</option><option value="1">方法共性分析</option><option value="2">系统与应用分析</option><option value="3">材料评读</option></select></label>
+ <label><select id="rvIssue" aria-label="关注问题"><option value="">全部问题</option><option value="收敛与跟踪">收敛与跟踪</option><option value="输入依赖与辨识">输入依赖与辨识</option><option value="噪声与杂散">噪声与杂散</option><option value="偏斜与频响">偏斜与频响</option><option value="非线性与动态建立">非线性与动态建立</option><option value="温漂与工艺偏差">温漂与工艺偏差</option><option value="硬件实现与能耗">硬件实现与能耗</option><option value="对照与可复现性">对照与可复现性</option><option value="失调与阈值">失调与阈值</option><option value="信号注入与参考">信号注入与参考</option><option value="其他工程约束">其他工程约束</option></select></label>
+ <label class="findreview"><input type="search" id="rvQ" aria-label="检索评议内容" placeholder="在评议里搜，如弱音、功耗、定点…"></label>
+ <label class="simple"><input id="rvOpen" type="checkbox">展开本页评议</label></div>
+ <small class="rvtip private">个人评议仅在本地模式显示，引用请核对原文。</small></section><section id="performance" aria-label="ADC 性能筛选"><div class="ptop"><div class="ptools"><span class="ptitle">ADC 性能</span><button id="metricsJump">指标目录</button>　<small id="matchedPerf"></small></div>
+<div class="ptools"><button id="cardMode" aria-pressed="true">题录</button><button id="tableMode" aria-pressed="false">性能对比表</button><button id="exportPerf">导出匹配数据</button><button id="clearPerf">清除性能条件</button></div></div>
+<div class="pmenu"><label>采样率<select id="speed"><option value="">全部区间</option><option value="0">&lt; 100 kS/s</option><option value="1">100 kS/s 至 1 MS/s</option><option value="2">1 至 10 MS/s</option><option value="3">10 至 100 MS/s</option><option value="4">100 至 500 MS/s</option><option value="5">500 MS/s 至 1 GS/s</option><option value="6">1 至 5 GS/s</option><option value="7">5 至 10 GS/s</option><option value="8">10 至 50 GS/s</option><option value="9">≥ 50 GS/s</option><option value="na">该项未记录</option></select></label><label>分辨率<select id="resolution"><option value="">全部区间</option><option value="0">≤ 5 bit</option><option value="1">6 bit</option><option value="2">7 bit</option><option value="3">8 bit</option><option value="4">9 bit</option><option value="5">10 bit</option><option value="6">11 bit</option><option value="7">12 bit</option><option value="8">13 bit</option><option value="9">14 bit</option><option value="10">15 bit</option><option value="11">16 bit</option><option value="12">≥ 17 bit</option><option value="frac">小数位标称</option><option value="na">该项未记录</option></select></label>
+<select id="hasField" aria-label="指标完整性"><option value="">不限指标</option><option value="any">有任一指标</option><option value="both">采样率与位数均有</option><option value="fs">有 采样率</option><option value="bits">有 标称分辨率</option><option value="node">有 工艺</option><option value="power">有 功耗</option><option value="sndr">有 SNDR</option><option value="sfdr">有 SFDR</option><option value="enob">有 ENOB</option><option value="walden">有 Walden FoM</option><option value="schreier">有 Schreier FoM</option><option value="all">九项均有</option></select>
+<select id="origin" aria-label="数据来源"><option value="">所有数据来源</option><option value="survey">Murmann 调查表</option><option value="local">本地 PDF</option><option value="abs">题名与摘要</option><option value="title">仅论文题名</option></select></div>
+<details id="advanced"><summary>数值筛选　采样率、分辨率、工艺、功耗、SNDR、SFDR、ENOB、两种 FoM</summary>
+<div class="grid"><div><div class="rowlet"><b>采样率</b><select aria-label="采样率输入单位" id="ufs"><option value="1">MS/s</option><option value="1000">GS/s</option><option value="0.001">kS/s</option></select></div><div class="prange"><input id="lofs" type="number" min="0" step="any" inputmode="decimal" placeholder="最小值" aria-label="采样率最小值">至<input id="hifs" type="number" min="0" step="any" inputmode="decimal" placeholder="最大值" aria-label="采样率最大值"></div></div><div><div class="rowlet"><b>标称分辨率</b><small>bit</small></div><div class="prange"><input id="lobits" type="number" min="0" step="any" inputmode="decimal" placeholder="最小值" aria-label="标称分辨率最小值">至<input id="hibits" type="number" min="0" step="any" inputmode="decimal" placeholder="最大值" aria-label="标称分辨率最大值"></div></div><div><div class="rowlet"><b>工艺</b><small>nm</small></div><div class="prange"><input id="lonode" type="number" min="0" step="any" inputmode="decimal" placeholder="最小值" aria-label="工艺最小值">至<input id="hinode" type="number" min="0" step="any" inputmode="decimal" placeholder="最大值" aria-label="工艺最大值"></div></div><div><div class="rowlet"><b>功耗</b><select aria-label="功耗输入单位" id="upower"><option value="1">mW</option><option value="0.001">μW</option><option value="1e-06">nW</option></select></div><div class="prange"><input id="lopower" type="number" min="0" step="any" inputmode="decimal" placeholder="最小值" aria-label="功耗最小值">至<input id="hipower" type="number" min="0" step="any" inputmode="decimal" placeholder="最大值" aria-label="功耗最大值"></div></div><div><div class="rowlet"><b>SNDR</b><small>dB</small></div><div class="prange"><input id="losndr" type="number" min="0" step="any" inputmode="decimal" placeholder="最小值" aria-label="SNDR最小值">至<input id="hisndr" type="number" min="0" step="any" inputmode="decimal" placeholder="最大值" aria-label="SNDR最大值"></div></div><div><div class="rowlet"><b>SFDR</b><small>dB</small></div><div class="prange"><input id="losfdr" type="number" min="0" step="any" inputmode="decimal" placeholder="最小值" aria-label="SFDR最小值">至<input id="hisfdr" type="number" min="0" step="any" inputmode="decimal" placeholder="最大值" aria-label="SFDR最大值"></div></div><div><div class="rowlet"><b>ENOB</b><small>bit</small></div><div class="prange"><input id="loenob" type="number" min="0" step="any" inputmode="decimal" placeholder="最小值" aria-label="ENOB最小值">至<input id="hienob" type="number" min="0" step="any" inputmode="decimal" placeholder="最大值" aria-label="ENOB最大值"></div></div><div><div class="rowlet"><b>Walden FoM</b><small>fJ/conv-step</small></div><div class="prange"><input id="lowalden" type="number" min="0" step="any" inputmode="decimal" placeholder="最小值" aria-label="Walden FoM最小值">至<input id="hiwalden" type="number" min="0" step="any" inputmode="decimal" placeholder="最大值" aria-label="Walden FoM最大值"></div></div><div><div class="rowlet"><b>Schreier FoM</b><small>dB</small></div><div class="prange"><input id="loschreier" type="number" min="0" step="any" inputmode="decimal" placeholder="最小值" aria-label="Schreier FoM最小值">至<input id="hischreier" type="number" min="0" step="any" inputmode="decimal" placeholder="最大值" aria-label="Schreier FoM最大值"></div></div></div>
+<div class="presets"><button id="samplePerf">示例 · ≥ 1 GS/s 且 ≥ 10 bit，按 Walden FoM 升序</button><label><input type="checkbox" id="reported">隐藏由 SNDR 折算的 ENOB</label></div>
+<p>数值上下限都包含边界。填相同的上下限即可精确匹配。区间菜单分组含下限、不含上限。多个指标必须在同一行满足。切换到性能对比表可逐行排序。</p></details>
+<small id="notice" aria-live="polite"></small>
+<small style="display:block;margin-top:6px">≈ 表示 ENOB 折算值。表格仅列有指标的记录，空值排序置后。自动提取可能有误，引用前请核对原文。　<a href="NOTICE.txt" target="_blank" rel="noopener">来源与许可</a></small></section><div class="pager"><span id="info" aria-live="polite"></span><span><select id="order" aria-label="排序"><option value="f">研究方向优先</option><option value="n">最新在前</option><option value="o">最早在前</option><option value="fs:asc">采样率 · 升序</option><option value="fs:desc">采样率 · 降序</option><option value="bits:asc">标称分辨率 · 升序</option><option value="bits:desc">标称分辨率 · 降序</option><option value="node:asc">工艺 · 升序</option><option value="node:desc">工艺 · 降序</option><option value="power:asc">功耗 · 升序</option><option value="power:desc">功耗 · 降序</option><option value="sndr:asc">SNDR · 升序</option><option value="sndr:desc">SNDR · 降序</option><option value="sfdr:asc">SFDR · 升序</option><option value="sfdr:desc">SFDR · 降序</option><option value="enob:asc">ENOB · 升序</option><option value="enob:desc">ENOB · 降序</option><option value="walden:asc">Walden FoM · 升序</option><option value="walden:desc">Walden FoM · 降序</option><option value="schreier:asc">Schreier FoM · 升序</option><option value="schreier:desc">Schreier FoM · 降序</option></select><button id="prev">上一页</button><button id="next">下一页</button></span></div>
+<div id="results"><span id="boot">正在载入题录与筛选条件…</span></div>
+<div class="pager"><span id="pages"></span><span><button id="p2">上一页</button><button id="n2">下一页</button><a href="#tiles">回到筛选</a></span></div>
+</div>
+<footer><small>ADC 文献索引　·　数据快照　2026-12-18　·　<a href="NOTICE.txt">来源与许可</a>　·　<a href="https://github.com/lswang233/adc-literature" rel="noopener" target="_blank">GitHub ↗</a></small></footer>
+</main>
+<noscript>请启用 JavaScript 以使用检索与筛选。</noscript>
+<script src="records.js"></script>
+<script src="app.js"></script>
+</body></html>
