@@ -7,10 +7,9 @@
 <!-- daily:start -->
 ## 今日新增
 
-北京时间 2026-12-18 · 今日首次收录 **2** 条 · [打开今日新增](https://lswang233.github.io/adc-literature/?mode=today) · [最近 7 天](https://lswang233.github.io/adc-literature/?mode=week)
+北京时间 2026-12-19 · 今日首次收录 **0** 条 · [打开今日新增](https://lswang233.github.io/adc-literature/?mode=today) · [最近 7 天](https://lswang233.github.io/adc-literature/?mode=week)
 
-- TCAS-II · [A 22\-nm 64\-Gb/s PAM\-4 Wireline Transmitter with RLM Calibration Based on Eye Predistortion](<https://ieeexplore.ieee.org/document/11845913/>)
-- TCAS-I · [A 16\-bit 25\-MS/s Pipelined SAR ADC With TI First Stage and CT Second Stage in 180\-nm CMOS](<https://ieeexplore.ieee.org/document/11849340/>)
+本次检查没有新收录的题录。可查看最近 7 天的结果。
 
 本次未能更新 知网博士，已保留上次数据。
 
