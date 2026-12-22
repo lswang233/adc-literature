@@ -7,9 +7,11 @@
 <!-- daily:start -->
 ## 今日新增
 
-北京时间 2026-12-21 · 今日首次收录 **0** 条 · [打开今日新增](https://lswang233.github.io/adc-literature/?mode=today) · [最近 7 天](https://lswang233.github.io/adc-literature/?mode=week)
+北京时间 2026-12-22 · 今日首次收录 **3** 条 · [打开今日新增](https://lswang233.github.io/adc-literature/?mode=today) · [最近 7 天](https://lswang233.github.io/adc-literature/?mode=week)
 
-本次检查没有新收录的题录。可查看最近 7 天的结果。
+- TCAS-I · [A Systematic Design Methodology of Band\-Pass ΔΣ Modulators Implemented With N\-Path Filters](<https://ieeexplore.ieee.org/document/11854625/>)
+- TCAS-II · [A Cryogenic 8\-bit 600\-MS/s Hybrid SAR ADC for Quantum Computing in 65\-nm Technology](<https://ieeexplore.ieee.org/document/11860071/>)
+- TCAS-II · [A 95\.4\-dB SNDR SAR ADC With Rail\-to\-Rail Input Common\-Mode and Beyond\-Supply Sampling](<https://ieeexplore.ieee.org/document/11860042/>)
 
 本次未能更新 知网博士，已保留上次数据。
 
