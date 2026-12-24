@@ -7,9 +7,10 @@
 <!-- daily:start -->
 ## 今日新增
 
-北京时间 2026-12-23 · 今日首次收录 **1** 条 · [打开今日新增](https://lswang233.github.io/adc-literature/?mode=today) · [最近 7 天](https://lswang233.github.io/adc-literature/?mode=week)
+北京时间 2026-12-24 · 今日首次收录 **2** 条 · [打开今日新增](https://lswang233.github.io/adc-literature/?mode=today) · [最近 7 天](https://lswang233.github.io/adc-literature/?mode=week)
 
-- JSSC · [A 12\.8\-GS/s 16×\-Interleaved SAR ADC With 38\-GHz Input Bandwidth and \>6\.3 ENOB for 1–32 GHz in 22 nm FDSOI](<https://ieeexplore.ieee.org/document/11860474/>)
+- JSSC · [A Single 25\-GS/s Track\-and\-Hold With Core\-Device\-Only Level\-Shifting Concept Achieving 65\-GHz Bandwidth in 22\-nm FDSOI](<https://ieeexplore.ieee.org/document/11864206/>)
+- TCAS-II · [A 5\.78μW ECG Acquisition and Monitoring ASIC With Current\-Reused Auxiliary Impedance Boosting and Event\-Driven Feature Interface](<https://ieeexplore.ieee.org/document/11854596/>)
 
 本次未能更新 知网博士，已保留上次数据。
 
