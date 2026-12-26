@@ -7,9 +7,9 @@
 <!-- daily:start -->
 ## 今日新增
 
-北京时间 2026-12-25 · 今日首次收录 **0** 条 · [打开今日新增](https://lswang233.github.io/adc-literature/?mode=today) · [最近 7 天](https://lswang233.github.io/adc-literature/?mode=week)
+北京时间 2026-12-26 · 今日首次收录 **1** 条 · [打开今日新增](https://lswang233.github.io/adc-literature/?mode=today) · [最近 7 天](https://lswang233.github.io/adc-literature/?mode=week)
 
-本次检查没有新收录的题录。可查看最近 7 天的结果。
+- JSSC · [A Two\-Channel 800 Gb/s O\-Band Coherent Lite Transceiver in 5\-nm FinFET With \<300\-ns Latency Over Unamplified 2–40\-km Single Mode Fiber](<https://ieeexplore.ieee.org/document/11865329/>)
 
 本次未能更新 知网博士，已保留上次数据。
 
