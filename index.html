@@ -7,11 +7,13 @@
 <meta name="description" content="检索 ADC 相关会议、期刊与博士论文，比较采样率、分辨率、功耗、SNDR、SFDR 与 FoM，按架构和校准算法筛选。">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="desk.css?v=2">
+<link rel="stylesheet" href="chart.css?v=2">
 </head>
 <body class="public"><main>
 <header><div><div class="overline">1990 — 至今　/　ADC RESEARCH LIBRARY</div><h1>ADC 文献索引</h1>
 <p id="baseDate">会议、期刊、博士论文及课程　·　快照 2026-12-18</p></div>
-<nav><a href="https://github.com/lswang233/adc-literature#readme" target="_blank" rel="noopener">GitHub 与说明 ↗</a><button id="csv">导出题录 CSV</button><button id="ris">导出 RIS 引文</button></nav></header>
+<nav><a href="https://github.com/lswang233/adc-literature#readme" target="_blank" rel="noopener">GitHub 与说明 ↗</a><button id="csv">导出题录 CSV</button><button id="ris">导出 RIS 引文</button><button id="bib">BibTeX</button><button id="refs">参考文献</button></nav></header>
 <section class="daily" id="dailySection" aria-labelledby="dailyHeading">
  <div class="dailyHead"><h2 id="dailyHeading">今日新增　<b id="todayCount">—</b> 条</h2><span id="todayDate"></span><span id="checked"></span></div>
  <div id="todayPreview"></div>
@@ -24,8 +26,8 @@
 <div class="aux"><select aria-label="浏览维度" id="facetKind"><option value="af">架构或模块</option><option value="cf">误差与校准方式</option><option value="asub">架构方法</option><option value="csub">校准算法</option><option value="org">机构</option><option value="who">学者</option><option value="tutor">博士导师</option><option value="speed">采样率</option><option value="resolution">分辨率</option></select><input type=search id=facetText placeholder="筛选名称" aria-label="在目录内查找"><small id="dirCount"></small></div>
 <div id="facetBody"></div><button id="facetNext">显示更多</button></details>
 <details id="library" class="drawer"><summary id="privateLabel">本地模式 · 仅在此标签页读取文件</summary>
-<p>可选取自己的离线版「打开文献索引.html」恢复方法简述、个人评议和本地条目。网页仅读取其中的题录 JSON，不运行导入文件的脚本。导入后将替换当前视图，刷新即可清除。</p>
-<div class="aux"><button id="importBtn">选择本地索引</button><input hidden id=pickIndex type=file accept=".html,.htm"><button id=forget>清除本地内容</button><b id="importState" role=status></b></div>
+<p>可选取自己的离线版「打开文献索引.html」恢复方法简述、个人评议和本地条目。网页仅读取其中的题录 JSON，不运行导入文件的脚本。导入后将替换当前视图，刷新即可清除临时导入的数据。你主动保存的收藏、笔记和常用检索保存在当前浏览器，公开与本地模式分开管理。</p>
+<div class="aux"><button id="importBtn">选择本地索引</button><input hidden id=pickIndex type=file accept=".html,.htm"><button id=forget>清除临时导入</button><b id="importState" role=status></b></div>
 <p>若要阅读本地 PDF，可选取以文献编号命名的文件，如 10747403.pdf，也可选择整个文件夹。匹配在浏览器内完成。仍可从出版方入口按你的访问权限获取原文。</p>
 <div class="aux"><button id=addPdf>选择 PDF</button><input hidden multiple type=file accept=".pdf" id=pdfs><button id=addDir>选择本地文件夹</button><input hidden multiple type=file webkitdirectory id=folder>
 <strong id="localCount"></strong><select id="availability" aria-label="本地文件状态"><option value="">全部状态</option><option value="yes">已匹配本地 PDF</option><option value="no">未匹配</option></select><small id=localStamp role=status></small></div>
@@ -33,9 +35,29 @@
 <details id="guide" class="drawer"><summary>检索技巧和指标口径</summary>
 <p>多个词用空格分隔，需在同一篇记录中同时匹配。作者和机构可选建议项精确筛选。方法按篇计数，一篇可有多个标签。重点集是人工选集，范围小于“高速与校准”的线索交集。</p>
 <p>展开“数值筛选”设置上下限。采样率和功耗可切换单位，同一行工作点须同时满足所有数值条件。点击对比表表头排序。题录 CSV 和 RIS 按篇导出，匹配数据 CSV 按工作点导出。无数值表示未收录。</p>
+<p>点击论文下的“收藏”加入待阅读清单。“写笔记”可标记阅读进度和章节标签。开启“只看收藏”可与其他筛选条件叠加。用“常用检索”重跑已保存的条件，或单独追踪近 7 天新增。收藏和检索仅保存在当前浏览器，换设备前请备份。</p>
+<p>在题录中点“相近论文”查看共同的架构与校准标签。使用“性能散点图”切换横纵轴，选择工作点查看题录，或在不同筛选结果中点“加入对比”。题录上方的“参考文献”导出当前全部匹配论文的引用草稿，单篇使用“引用”。</p>
 <p>数据包含 IEEE Xplore、知网博士论文、OpenAlex 及 B. Murmann 的 <a href="https://github.com/bmurmann/ADC-survey" target="_blank" rel="noopener">ADC Performance Survey</a>。<a href="NOTICE.txt" target="_blank" rel="noopener">来源与许可</a>。分类与指标有自动整理成分，引用前请核对原文。公开版不收录本地全文、文件清单或私人评议。</p></details>
 
 <div class="box">
+<section id="desk" aria-label="个人文献管理">
+ <div class="ds-tools">
+  <button id="shelf" aria-pressed="false" aria-controls="dsFilters">☆ 只看收藏 <b id="bookCount">0</b></button>
+  <button id="saveQuery">保存当前检索</button>
+  <button id="queries" aria-expanded="false" aria-controls="dsQueries">常用检索 <b id="queryCount">0</b></button>
+  <button id="backup">备份与恢复</button>
+  <input type="file" id="bookFile" accept=".json,application/json" hidden>
+  <small id="dsStatus" role="status"></small>
+ </div>
+ <div id="dsFilters" hidden>
+  <select id="progress" aria-label="阅读状态"><option value="">全部进度</option><option>待阅读</option><option>精读中</option><option>已读</option><option>已引用</option></select>
+  <select id="noteTag" aria-label="收藏标签"><option value="">全部标签</option></select>
+  <input id="noteQuery" type="search" aria-label="搜索个人笔记与标签" placeholder="在笔记与标签中搜索…">
+  <button id="allBooks">查看全部收藏</button><button id="bookCsv">导出筛选笔记</button>
+ </div>
+ <div id="dsQueries" hidden></div>
+</section>
+<dialog id="dsDialog" aria-labelledby="dsTitle"><div class="ds-heading"><h2 id="dsTitle"></h2><button id="dsClose" aria-label="关闭">×</button></div><div id="dsContent"></div><p role="status" id="dsMessage"></p></dialog>
 <div class="bar"><input id="q" type="search" aria-label="搜索论文" placeholder="题名、作者、DOI、架构、校准方法…">
 <select id="v" aria-label="来源"><option value="">全部来源</option></select>
 <select id="y" aria-label="年份"><option value="">全部年份</option></select>
@@ -55,7 +77,7 @@
  <label class="findreview"><input type="search" id="rvQ" aria-label="检索评议内容" placeholder="在评议里搜，如弱音、功耗、定点…"></label>
  <label class="simple"><input id="rvOpen" type="checkbox">展开本页评议</label></div>
  <small class="rvtip private">个人评议仅在本地模式显示，引用请核对原文。</small></section><section id="performance" aria-label="ADC 性能筛选"><div class="ptop"><div class="ptools"><span class="ptitle">ADC 性能</span><button id="metricsJump">指标目录</button>　<small id="matchedPerf"></small></div>
-<div class="ptools"><button id="cardMode" aria-pressed="true">题录</button><button id="tableMode" aria-pressed="false">性能对比表</button><button id="exportPerf">导出匹配数据</button><button id="clearPerf">清除性能条件</button></div></div>
+<div class="ptools"><button id="cardMode" aria-pressed="true">题录</button><button id="tableMode" aria-pressed="false">性能对比表</button><button id="chartToggle" aria-pressed="false" aria-controls="plotSection">性能散点图</button><button id="exportPerf">导出匹配数据</button><button id="clearPerf">清除性能条件</button></div></div>
 <div class="pmenu"><label>采样率<select id="speed"><option value="">全部区间</option><option value="0">&lt; 100 kS/s</option><option value="1">100 kS/s 至 1 MS/s</option><option value="2">1 至 10 MS/s</option><option value="3">10 至 100 MS/s</option><option value="4">100 至 500 MS/s</option><option value="5">500 MS/s 至 1 GS/s</option><option value="6">1 至 5 GS/s</option><option value="7">5 至 10 GS/s</option><option value="8">10 至 50 GS/s</option><option value="9">≥ 50 GS/s</option><option value="na">该项未记录</option></select></label><label>分辨率<select id="resolution"><option value="">全部区间</option><option value="0">≤ 5 bit</option><option value="1">6 bit</option><option value="2">7 bit</option><option value="3">8 bit</option><option value="4">9 bit</option><option value="5">10 bit</option><option value="6">11 bit</option><option value="7">12 bit</option><option value="8">13 bit</option><option value="9">14 bit</option><option value="10">15 bit</option><option value="11">16 bit</option><option value="12">≥ 17 bit</option><option value="frac">小数位标称</option><option value="na">该项未记录</option></select></label>
 <select id="hasField" aria-label="指标完整性"><option value="">不限指标</option><option value="any">有任一指标</option><option value="both">采样率与位数均有</option><option value="fs">有 采样率</option><option value="bits">有 标称分辨率</option><option value="node">有 工艺</option><option value="power">有 功耗</option><option value="sndr">有 SNDR</option><option value="sfdr">有 SFDR</option><option value="enob">有 ENOB</option><option value="walden">有 Walden FoM</option><option value="schreier">有 Schreier FoM</option><option value="all">九项均有</option></select>
 <select id="origin" aria-label="数据来源"><option value="">所有数据来源</option><option value="survey">Murmann 调查表</option><option value="local">本地 PDF</option><option value="abs">题名与摘要</option><option value="title">仅论文题名</option></select></div>
@@ -64,7 +86,9 @@
 <div class="presets"><button id="samplePerf">示例 · ≥ 1 GS/s 且 ≥ 10 bit，按 Walden FoM 升序</button><label><input type="checkbox" id="reported">隐藏由 SNDR 折算的 ENOB</label></div>
 <p>数值上下限都包含边界。填相同的上下限即可精确匹配。区间菜单分组含下限、不含上限。多个指标必须在同一行满足。切换到性能对比表可逐行排序。</p></details>
 <small id="notice" aria-live="polite"></small>
-<small style="display:block;margin-top:6px">≈ 表示 ENOB 折算值。表格仅列有指标的记录，空值排序置后。自动提取可能有误，引用前请核对原文。　<a href="NOTICE.txt" target="_blank" rel="noopener">来源与许可</a></small></section><div class="pager"><span id="info" aria-live="polite"></span><span><select id="order" aria-label="排序"><option value="f">研究方向优先</option><option value="n">最新在前</option><option value="o">最早在前</option><option value="fs:asc">采样率 · 升序</option><option value="fs:desc">采样率 · 降序</option><option value="bits:asc">标称分辨率 · 升序</option><option value="bits:desc">标称分辨率 · 降序</option><option value="node:asc">工艺 · 升序</option><option value="node:desc">工艺 · 降序</option><option value="power:asc">功耗 · 升序</option><option value="power:desc">功耗 · 降序</option><option value="sndr:asc">SNDR · 升序</option><option value="sndr:desc">SNDR · 降序</option><option value="sfdr:asc">SFDR · 升序</option><option value="sfdr:desc">SFDR · 降序</option><option value="enob:asc">ENOB · 升序</option><option value="enob:desc">ENOB · 降序</option><option value="walden:asc">Walden FoM · 升序</option><option value="walden:desc">Walden FoM · 降序</option><option value="schreier:asc">Schreier FoM · 升序</option><option value="schreier:desc">Schreier FoM · 降序</option></select><button id="prev">上一页</button><button id="next">下一页</button></span></div>
+<small style="display:block;margin-top:6px">≈ 表示 ENOB 折算值。表格仅列有指标的记录，空值排序置后。自动提取可能有误，引用前请核对原文。　<a href="NOTICE.txt" target="_blank" rel="noopener">来源与许可</a></small></section>
+<section id="plotSection" aria-label="交互性能散点图" hidden><div id="chartHost"></div><button id="closeChart">收起散点图 ↑</button></section>
+<div class="pager"><span id="info" aria-live="polite"></span><span><select id="order" aria-label="排序"><option value="f">研究方向优先</option><option value="added">最近收录优先</option><option value="n">发表时间 · 最新在前</option><option value="o">最早在前</option><option value="fs:asc">采样率 · 升序</option><option value="fs:desc">采样率 · 降序</option><option value="bits:asc">标称分辨率 · 升序</option><option value="bits:desc">标称分辨率 · 降序</option><option value="node:asc">工艺 · 升序</option><option value="node:desc">工艺 · 降序</option><option value="power:asc">功耗 · 升序</option><option value="power:desc">功耗 · 降序</option><option value="sndr:asc">SNDR · 升序</option><option value="sndr:desc">SNDR · 降序</option><option value="sfdr:asc">SFDR · 升序</option><option value="sfdr:desc">SFDR · 降序</option><option value="enob:asc">ENOB · 升序</option><option value="enob:desc">ENOB · 降序</option><option value="walden:asc">Walden FoM · 升序</option><option value="walden:desc">Walden FoM · 降序</option><option value="schreier:asc">Schreier FoM · 升序</option><option value="schreier:desc">Schreier FoM · 降序</option></select><button id="prev">上一页</button><button id="next">下一页</button></span></div>
 <div id="results"><span id="boot">正在载入题录与筛选条件…</span></div>
 <div class="pager"><span id="pages"></span><span><button id="p2">上一页</button><button id="n2">下一页</button><a href="#tiles">回到筛选</a></span></div>
 </div>
@@ -73,5 +97,8 @@
 <noscript>请启用 JavaScript 以使用检索与筛选。</noscript>
 <script src="records.js"></script>
 <script src="updates.js"></script>
-<script src="app.js"></script>
+<script src="citations.js?v=2"></script>
+<script src="desk.js?v=2"></script>
+<script src="chart.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body></html>

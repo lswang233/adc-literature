@@ -31,6 +31,10 @@ jobs:
       - name: Validate site and archive the data snapshot
         run: |
           node --check app.js
+          node --check desk.js
+          node --check chart.js
+          node --check citations.js
+          node --test scripts/*.cjs
           node --check records.js
           node --check updates.js
           python3 -B scripts/check.py
@@ -40,7 +44,7 @@ jobs:
             git push origin HEAD:main
           fi
           mkdir _site
-          cp index.html app.js style.css records.js updates.js NOTICE.txt .nojekyll _site/
+          cp index.html app.js desk.js desk.css citations.js chart.js chart.css style.css records.js updates.js NOTICE.txt .nojekyll _site/
       - name: Upload public files only
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

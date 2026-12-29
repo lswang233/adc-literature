@@ -83,11 +83,11 @@ def parts(field):
 
 def date_label(field):
     bits=parts(field)
-    if len(bits)<3:
+    if len(bits)<3 or any(type(n)!=int for n in bits[:3]):
         return ''
     try:
         return date(*bits[:3]).isoformat()
-    except (ValueError,TypeError):
+    except (ValueError,TypeError,OverflowError):
         return ''
 
 def registered(field):
@@ -203,6 +203,48 @@ def add_if_new(row,seen,dest):
     seen.update(signatures(row))
     dest.append(row)
 
+def refresh_bibliography(row,raw):
+    """Same venue and DOI, already indexed. Only fill missing public citation fields."""
+    art=article(raw)
+    if art and row['art'].isdigit() and row['art']!=art:
+        return row
+    missing={}
+    for key in ('volume','issue','page'):
+        value=raw.get(key)
+        if not row[key] and type(value) in (str,int):
+            text=plain(value,60)
+            if text:
+                missing[key]=text
+    online=raw.get('published-online')
+    if not row['online'] and isinstance(online,dict):
+        stamp=date_label(online)
+        if stamp:
+            missing['online']=stamp
+    if row['m'] in ('','月份待定'):
+        # Prefer the conference or print date. Never use the DOI registration
+        # month, guess a day or attach a different year's month to this row.
+        event=raw.get('event')
+        start=event.get('start') if isinstance(event,dict) else None
+        for field in (start,raw.get('published-print'),raw.get('published'),online):
+            bits=parts(field) if isinstance(field,dict) else []
+            if not bits:
+                continue
+            if bits[0]!=row['y']:
+                break
+            if len(bits)<2:
+                continue
+            if type(bits[1])!=int or not 1<=bits[1]<=12:
+                break
+            if len(bits)>=3 and not date_label(field):
+                break
+            missing['m']=f'{bits[1]:02d}'
+            break
+    if not missing:
+        return row
+    result=dict(row,**missing)
+    validate(result)
+    return result
+
 
 def run(now,base,state):
     day=now.date()
@@ -210,7 +252,9 @@ def run(now,base,state):
     def since(name):
         stamp=previous.get(name,{}).get('success') or BASE.isoformat()
         return min(day,date.fromisoformat(stamp))-timedelta(days=7)
-    all_rows=base+state['entries']
+    entries=list(state['entries'])
+    tracked={(r['v'],r['doi'].lower()):i for i,r in enumerate(entries) if r.get('doi')}
+    all_rows=base+entries
     seen=set().union(*(signatures(r) for r in all_rows))
     known={r['art'] for r in all_rows}
     new=[]
@@ -219,6 +263,7 @@ def run(now,base,state):
     for key in list(sources.JOURNALS)+['会议','知网博士']:
         lo=since(key)
         group=[]
+        refreshed={}
         try:
             if key=='知网博士':
                 found=theses.discover(day.year,known)
@@ -230,6 +275,15 @@ def run(now,base,state):
                 pending={}
                 batch_ids=set()
                 for v,raw in rows:
+                    doi=doi_of(raw)
+                    i=tracked.get((v,doi))
+                    if i is not None:
+                        batch_ids.add(doi)
+                        old=refreshed.get(i,entries[i])
+                        row=refresh_bibliography(old,raw)
+                        if row is not old:
+                            refreshed[i]=row
+                        continue
                     seed=basic(v,raw)
                     if not seed:
                         continue
@@ -238,7 +292,7 @@ def run(now,base,state):
                         continue
                     pending[seed['doi']]=(seed,raw)
                 count=len(batch_ids)
-                oa=sources.oadata(list(pending))
+                oa=sources.oadata(list(pending)) if pending else {}
                 for doi,(seed,raw) in pending.items():
                     r=paper(seed,raw,oa.get(doi,{}),day)
                     if r:
@@ -249,13 +303,16 @@ def run(now,base,state):
             print('::warning::'+key+' not refreshed ('+type(e).__name__+' '+str(getattr(e,'code',''))+'). Previous entries retained.',flush=True)
             continue
         before=len(new)
+        # Commit replacements only after this source's entire scan succeeded.
+        for i,row in refreshed.items():
+            entries[i]=row
         for item in group:
             add_if_new(item,seen,new)
         status[key]={'ok':True,'success':day.isoformat(),'checked':count}
-        print(f'{key}: {count} candidates, {len(new)-before} new',flush=True)
+        print(f'{key}: {count} candidates, {len(new)-before} new, {len(refreshed)} refreshed',flush=True)
     if not any(st['ok'] for name,st in status.items() if name!='知网博士'):
         raise RuntimeError('All IEEE metadata sources unavailable; refusing to overwrite the published index')
-    entries=sorted(new+state['entries'],key=lambda r:(r['added'],r['registered'],r['art']),reverse=True)
+    entries=sorted(new+entries,key=lambda r:(r['added'],r['registered'],r['art']),reverse=True)
     return dict(schema=1,checkedAt=now.isoformat(timespec='minutes'),sources=status,entries=entries),new
 
 def homepage(base,state):

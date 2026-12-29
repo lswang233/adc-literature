@@ -5,6 +5,12 @@
 !/index.html
 !/style.css
 !/app.js
+!/desk.js
+!/desk.css
+!/citations.js
+!/chart.js
+!/chart.css
+!/scripts/*.cjs
 !/records.js
 !/NOTICE.txt
 !/README.md

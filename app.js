@@ -2,7 +2,9 @@
 const el=id=>document.getElementById(id);
 const root=document.querySelector('main');
 const initialView=root.innerHTML;
+let disposeView;
 function start(db,personal=false){
+ disposeView?.();
  document.body.classList.toggle('public',!personal);
  if(personal){
    root.innerHTML=initialView;
@@ -73,13 +75,13 @@ function localTotal(){
 const slim=s=>canon(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ .\-,·/]/g,'');
 const dimensions=['org','who','tutor'];
 const facetVals=(r,f)=>f==='tutor'?r.tutor.split(/[;；]/).filter(Boolean):r[f];
-const lookups={};
+const lookups={},refreshHints={};
 for(const f of dimensions){
  const counts=new Map();db.forEach(r=>facetVals(r,f).forEach(v=>counts.set(v,(counts.get(v)||0)+1)));
  const list=[...counts].sort((a,b)=>b[1]-a[1]).map(([v,n])=>({v,n,s:slim(v)}));
  lookups[f]={list,counts};
  const update=()=>{const q=slim(el(f).value);el(f+'List').innerHTML=list.filter(x=>x.s.includes(q)).slice(0,60).map(x=>'<option value="'+esc(x.v)+'">'+x.n+' 篇</option>').join('')};
- update();el(f).oninput=()=>{update();filter()};el(f).onchange=filter;
+ refreshHints[f]=update;update();el(f).oninput=()=>{update();filter()};el(f).onchange=filter;
 }
 function check(f){
  const q=el(f).value.trim();if(!q)return ()=>true;
@@ -116,7 +118,7 @@ function paperMetrics(r){
 let tableView=false,points=[];
 function tableHTML(rows){
  const order=el('order').value;
- return '<div class="scrollme"><table class="compare"><thead><tr><th>论文 / 工作点</th>'+cols.map(([k,n,u])=>'<th><button data-sort="'+k+'" title="按'+n+'排序，再点一次切换方向">'+n+(order===k+':asc'?' ↑':order===k+':desc'?' ↓':' ↕')+'<small>'+u+'</small></button></th>').join('')+'<th>原文</th></tr></thead><tbody>'+rows.map(({r,p})=>'<tr><td><small><b>'+esc(r.v)+' · '+r.y+'</b>　'+esc(r.arch)+'</small><div>'+(r.url?'<a target="_blank" rel="noopener" href="'+esc(r.url)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div><small>'+labelFor(p)+'</small><details class="mexpand"'+(el('rvOpen').checked?' open':'')+'><summary>方法与分类</summary>'+methodBlock(r)+'</details></td>'+cols.map(([k])=>'<td'+(k===sortMetric()?' class="sorted"':'')+'>'+metricCell(p,k)+'</td>').join('')+'<td>' + localLink(r) + ''+(r.pdf?'<a target="_blank" rel="noopener" href="'+esc(r.pdf)+'">IEEE PDF</a>':'')+'</td></tr>').join('')+'</tbody></table></div>'
+ return '<div class="scrollme"><table class="compare"><thead><tr><th>论文 / 工作点</th>'+cols.map(([k,n,u])=>'<th><button data-sort="'+k+'" title="按'+n+'排序，再点一次切换方向">'+n+(order===k+':asc'?' ↑':order===k+':desc'?' ↓':' ↕')+'<small>'+u+'</small></button></th>').join('')+'<th>原文</th></tr></thead><tbody>'+rows.map(({r,p})=>'<tr><td><small><b>'+esc(r.v)+' · '+r.y+'</b>　'+esc(r.arch)+'</small><div>'+(r.url?'<a target="_blank" rel="noopener" href="'+esc(r.url)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div><small>'+labelFor(p)+'</small><details class="mexpand"'+(el('rvOpen').checked?' open':'')+'><summary>方法与分类</summary>'+methodBlock(r)+'</details>'+desk.actions(r,p)+'</td>'+cols.map(([k])=>'<td'+(k===sortMetric()?' class="sorted"':'')+'>'+metricCell(p,k)+'</td>').join('')+'<td>' + localLink(r) + ''+(r.pdf?'<a target="_blank" rel="noopener" href="'+esc(r.pdf)+'">IEEE PDF</a>':'')+'</td></tr>').join('')+'</tbody></table></div>'
 }
 const posInBin=(v,field,idx)=>{
  if(idx==='')return true;
@@ -156,6 +158,7 @@ function arrange(){
  const sort=(a,b)=>{const x=cleanVal(a,k),y=cleanVal(b,k);return x===null?(y===null?0:1):y===null?-1:(x-y)*(dir==='asc'?1:-1)};
  subset=subset.filter(r=>{r.active=asList(r).filter(test);if(dir)r.active.sort(sort);return !need||r.active.length});
  if(dir)subset.sort((r,s)=>sort(r.active[0],s.active[0]));
+ else if(order==='added')subset.sort((r,s)=>addedDate(s).localeCompare(addedDate(r))||s.dt-r.dt);
  else if(order!=='f')subset.sort((r,s)=>(r.dt-s.dt)*(order==='n'?-1:1));
  points=subset.flatMap(r=>r.active.map(p=>({r,p})));
  if(dir&&tableView)points.sort((x,y)=>sort(x.p,y.p));
@@ -191,10 +194,10 @@ el('results').onclick=e=>{
  const k=s.dataset.sort,order=el('order').value, first=['power','walden','node'].includes(k)?'asc':'desc';
  el('order').value=k+':'+(order===k+':asc'?'desc':order===k+':desc'?'asc':first);filter()
 };
-function csvData(){
+function csvData(items=points){
  const quote=v=>{let s=String(v??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
  const header=['题名','来源','年','月','架构',...cols.map(([_,name,unit])=>name+' ('+unit+')'),'ENOB 口径','工作点','数据来源','说明','DOI','索引编号','作者','机构','来源链接','架构与具体方法','校准与误差抑制'];
- const body=points.map(({r,p})=>[r.t,r.v,r.y,r.m,r.arch,...cols.map(([k])=>cleanVal(p,k)),cleanVal(p,'enob')===null?'':p.calc?'由 SNDR 折算':'来源报告',p.condition,p.source,p.note,r.doi,r.art,r.authors,r.org.join('；'),r.url,mark(r.am),mark(r.cm)]);
+ const body=items.map(({r,p})=>[r.t,r.v,r.y,r.m,r.arch,...cols.map(([k])=>cleanVal(p,k)),cleanVal(p,'enob')===null?'':p.calc?'由 SNDR 折算':'来源报告',p.condition,p.source,p.note,r.doi,r.art,r.authors,r.org.join('；'),r.url,mark(r.am),mark(r.cm)]);
  return '\ufeff'+[header,...body].map(a=>a.map(quote).join(',')).join('\r\n')
 }
 el('exportPerf').onclick=()=>{
@@ -308,10 +311,13 @@ const title=r.url?'<a class="title" target="_blank" rel="noopener" href="'+esc(r
 const au=r.who.length?picks(r.who,'who'):esc(r.authors||'未提供作者');
 const org=r.org.length?picks(r.org,'org'):'署名待补';
 const mentor=r.tutor?'<small>　导师</small>'+picks(facetVals(r,'tutor'),'tutor'):'';
-return '<article><div class="venue"><strong>'+esc(r.v)+'</strong><small class="period">'+dt+'</small></div><div>'+title+'<div class="by" title="'+esc(r.authors)+'"><small>作者</small>'+au+mentor+'</div><div class="aff" title="'+esc(r.osrc||"")+'"><small>'+(r.v==='博士论文'?'授予单位':'机构')+'</small>'+org+'</div><div class="id">'+esc(r.doi||r.kw||"")+'</div>'+dailyDates(r)+'<div class="labels" title="'+esc(r.why||"")+'">'+labels+'</div>'+methodBlock(r)+paperMetrics(r)+'</div><div class="links">' + localLink(r) + ''+(r.pdf?'<a class="pdf" target="_blank" rel="noopener" href="'+esc(r.pdf)+'">IEEE PDF ↗</a>':'')+(r.url?'<a target="_blank" rel="noopener" href="'+esc(r.url)+'">'+source+'</a>':'')+'</div></article>';
+return '<article><div class="venue"><strong>'+esc(r.v)+'</strong><small class="period">'+dt+'</small></div><div>'+title+'<div class="by" title="'+esc(r.authors)+'"><small>作者</small>'+au+mentor+'</div><div class="aff" title="'+esc(r.osrc||"")+'"><small>'+(r.v==='博士论文'?'授予单位':'机构')+'</small>'+org+'</div><div class="id">'+esc(r.doi||r.kw||"")+'</div>'+dailyDates(r)+'<div class="labels" title="'+esc(r.why||"")+'">'+labels+'</div>'+methodBlock(r)+paperMetrics(r)+desk.actions(r)+'</div><div class="links">' + localLink(r) + ''+(r.pdf?'<a class="pdf" target="_blank" rel="noopener" href="'+esc(r.pdf)+'">IEEE PDF ↗</a>':'')+(r.url?'<a target="_blank" rel="noopener" href="'+esc(r.url)+'">'+source+'</a>':'')+'</div></article>';
 }
 function render(){
-const visible=tableView?points:subset;let n=visible.length, end=Math.min(n,(page+1)*size);
+const visible=tableView?points:subset;let n=visible.length;
+page=Math.min(page,Math.max(0,Math.ceil(n/size)-1));
+const end=Math.min(n,(page+1)*size);
+desk.onRender(subset);
 el('info').innerHTML=(dailyMode?'<span class="rangeLabel">'+({today:'今日新增',week:'近 7 天',month:'近 30 天',candidate:'自动重点候选'})[dailyMode]+'</span> ':'')+'<b>'+n.toLocaleString('en')+(tableView?' 行 · '+subset.length+' 篇':' 条')+'</b>'+(n?'　显示 '+(page*size+1)+'–'+end:'');
 el('results').innerHTML=(tableView?(n?tableHTML(visible.slice(page*size,end)):null):subset.slice(page*size,end).map(link).join(''))||'<div class="empty">没有符合条件的题录，请调整搜索词或重置筛选。</div>';
 
@@ -319,15 +325,22 @@ el('pages').textContent=n?'第 '+(page+1)+' / '+Math.ceil(n/size)+' 页':'没有
 for(const id of ['prev','p2'])el(id).disabled=page===0;
 for(const id of ['next','n2'])el(id).disabled=end>=n;
 }
-function filter(){
+function filter(keepPage=false){
+const bookMatch=desk.matcher();
 const words=canon(el('q').value.trim()).split(/\s+/),v=el('v').value,y=el('y').value,k=el('k').value,a=el('arch').value;
 const local=el('availability').value, tests=dimensions.map(check);
-const approvedMethod=methodFilters(),approvedReview=reviewFilter();subset=db.filter(r=>inPeriod(r,dailyMode)&&approvedReview(r)&&approvedMethod(r)&&tests.every(fn=>fn(r))&&(!local||onDisk(r)===(local==='yes'))&&modes[mode][1](r)&&(!v||v===r.v)&&(!y||y==r.y)&&(!k||k===r.kind)&&(!a||(r.arch+' / '+r.topics).split(' / ').includes(a))&&words.every(w=>r.query.includes(w)));
+const approvedMethod=methodFilters(),approvedReview=reviewFilter();subset=db.filter(r=>bookMatch(r)&&inPeriod(r,dailyMode)&&approvedReview(r)&&approvedMethod(r)&&tests.every(fn=>fn(r))&&(!local||onDisk(r)===(local==='yes'))&&modes[mode][1](r)&&(!v||v===r.v)&&(!y||y==r.y)&&(!k||k===r.kind)&&(!a||(r.arch+' / '+r.topics).split(' / ').includes(a))&&words.every(w=>r.query.includes(w)));
 arrange();
-page=0;render();
+if(keepPage!==true)page=0;
+render();
+if(!el('plotSection').hidden)chart.update(points);
 }
 el('tiles').onclick=e=>{let item=e.target.closest('button');if(item){mode=Number(item.dataset.i);tile();filter()}};
-el('reset').onclick=()=>{dailyMode='';showDaily();resetPerf(true);clearMethods();for(let i of ['q','v','y','k','arch','availability',...dimensions])el(i).value='';el('order').value='f';mode=0;tile();for(const f of dimensions)el(f).oninput()};
+el('reset').onclick=()=>{
+ dailyMode='';showDaily();resetPerf(true);clearMethods();desk.reset();showChart(false);
+ for(const i of ['q','v','y','k','arch','availability',...dimensions])el(i).value='';
+ el('order').value='f';mode=0;tile();for(const f of dimensions)refreshHints[f]();filter();
+};
 for(let i of ['v','y','k','arch','order','availability'])el(i).onchange=filter;
 el('q').oninput=filter;
 for(let i of ['prev','p2','next','n2'])el(i).onclick=()=>{page+=i[0]==='p'?-1:1;render();el('tiles').scrollIntoView()};
@@ -339,11 +352,16 @@ function clearFiles(){
   openFiles.clear();
 }
 function attachPdfs(e){
-  const ids=new Set(db.map(r=>r.art));
+  const ids=new Map(db.map(r=>[r.art,r.art]));
+  for(const r of db){
+    const alias=String(r.alias||'');
+    if(/^\d+$/.test(alias)&&!ids.has(alias))ids.set(alias,r.art);
+  }
   for(const f of e.target.files){
     const m=/^([a-z]?\d[a-z0-9]*|L[a-f0-9]{8,})(?:[ _.-].*)?\.pdf$/i.exec(f.name);
-    if(!m || !ids.has(m[1]) || openFiles.has(m[1]))continue;
-    openFiles.set(m[1],URL.createObjectURL(f.slice(0,f.size,'application/pdf')));
+    const id=m&&ids.get(m[1]);
+    if(!id||openFiles.has(id))continue;
+    openFiles.set(id,URL.createObjectURL(f.slice(0,f.size,'application/pdf')));
   }
   e.target.value='';localTotal();
   el('localStamp').textContent='本次已关联 '+openFiles.size+' 条。仅限当前标签页。';filter();
@@ -412,15 +430,6 @@ function download(name,body,type){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
-el('ris').onclick=()=>{
- const ris=subset.map(r=>{
-   const type=r.v==='博士论文'?'THES':/^(JSSC|TCAS|TVLSI)/.test(r.v)?'JOUR':'CONF';
-   const line=(id,t)=>t?id+'  - '+String(t).replace(/[\r\n]+/g,' ')+'\r\n':'';
-   const authors=r.who.length?r.who:[r.authors];
-   return line('TY',type)+line('TI',r.t)+authors.map(n=>line('AU',n)).join('')+line('PY',r.y)+line('T2',r.container)+line('VL',r.volume)+line('IS',r.issue)+line('SP',r.page)+line('DO',r.doi)+line('UR',r.url)+'ER  - \r\n';
- }).join('\r\n');
- download('ADC-'+subset.length+'.ris',ris,'application/x-research-info-systems;charset=utf-8')
-};
 el('csv').onclick=()=>{
  const lines=[['题名','年份','月份','来源','出版物','作者','署名机构','导师','文献编号','DOI','原文入口','架构与实现','误差与校准','重点','首次收录日','DOI 登记（北京时间）','在线发表日'],...subset.map(r=>[r.t,r.y,r.m,r.v,r.container,r.authors,r.org.join('；'),r.tutor,r.art,r.doi,r.url,mark(r.am),mark(r.cm),r.focus?'是':r.autoFocus?'自动候选':'',addedDate(r),r.registered||r.today||'',r.online||''])];
  const csv=v=>{let s=String(v??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
@@ -477,8 +486,54 @@ el('fold').onclick=()=>{
 };
 el('fold').setAttribute('aria-expanded','false');
 if((location.search.length>1&&!dailyMode)||personal)el('fold').click();
+// Reuse the main form's semantics for saved searches, including units and dependent menus.
+const queryFields=['q','v','y','k','arch','availability',...dimensions,'af','asub','cf','csub','summarySrc',
+ ...rangesUI,'order','ufs','upower',...cols.flatMap(([k])=>['lo'+k,'hi'+k]),...(personal?['rvQ','rvType','rvIssue']:[])];
+function snapshot(){
+ return {mode,dailyMode,tableView,reported:el('reported').checked,expanded:personal&&el('rvOpen').checked,
+   fields:Object.fromEntries(queryFields.map(id=>[id,el(id).value]))};
+}
+function restore(state,week){
+ const fields=state.fields,missing=[];
+ const assign=id=>{
+   const node=el(id),val=fields[id]||'';
+   node.value=val;
+   if(node.value!==val){missing.push(val);node.value=node.options?.[0]?.value||''}
+ };
+ for(const id of queryFields)if(id!=='asub'&&id!=='csub')assign(id);
+ for(const [g,,f]of selectors){paired(g,false,false);assign(f)}
+ for(const f of dimensions)refreshHints[f]();
+ for(const k of Object.keys(scales))scales[k]=rangeScale(k);
+ el('reported').checked=state.reported;el('rvOpen').checked=personal&&state.expanded;
+ el('advanced').open=state.reported||cols.some(([k])=>fields['lo'+k]||fields['hi'+k]);
+ if(el('fold').getAttribute('aria-expanded')==='false')el('fold').click();
+ if(fields.availability)el('library').open=true;
+ mode=state.mode;tableView=state.tableView;dailyMode=week?'week':state.dailyMode;
+ tile();showDaily();filter();el('desk').scrollIntoView({block:'start'});
+ return missing.length?'部分选项已不可用，请核对条件。':fields.availability?'本地 PDF 条件仅匹配本次已关联的文件。':'';
+}
+let chart=null;
+function showChart(visible,scroll=false){
+ el('plotSection').hidden=!visible;
+ el('chartToggle').setAttribute('aria-pressed',String(visible));
+ if(visible){
+   if(!chart)chart=window.ADCChart.create({host:el('chartHost'),cols,value:cleanVal,openPaper:r=>desk.paper(r),
+     exportPoints:items=>download("ADC-已选工作点.csv",csvData(items),"text/csv;charset=utf-8")});
+   chart.update(points);
+   if(scroll)el('plotSection').scrollIntoView({block:'start'});
+ }
+}
+el('chartToggle').onclick=()=>showChart(el('plotSection').hidden,true);
+el('closeChart').onclick=()=>{showChart(false);el('performance').scrollIntoView()};
+const desk=window.ADCDesk.create({
+ db,personal,el,esc,canon,filter,download,snapshot,restore,queryFields,localLink,paperMetrics,labelFor,
+ compare:(r,p)=>{showChart(true);chart.compare(r,p)}
+});
+disposeView=()=>{chart?.destroy();desk.destroy()};
 localTotal();tile();filter();
 if(initial.get('example')==='fast')el('samplePerf').click();
+if(initial.get('chart')==='1')showChart(true,true);
+if(initial.get('books')==='1')el('allBooks').click();
 }
 if(window.ADC_DATA?.length)start([...(window.ADC_UPDATES?.entries||[]),...window.ADC_DATA]);
 else el('boot').textContent='未载入题录。请重新加载本页。';

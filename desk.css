@@ -1,0 +1,60 @@
+#desk{background:#f7fafb;border-bottom:1px solid var(--line);padding:10px 16px;font-size:14px}
+.ds-tools,#dsFilters,.ds-buttons,.ds-actions,.ds-heading,.ds-query{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#desk button,.ds-actions button,#closeChart{font-size:13px;padding:5px 10px;color:#065e59;border-color:#ccdcdf}
+#desk button:hover,.ds-actions button:hover{background:#e0f1ef}
+#desk button[aria-pressed=true],#desk button[aria-expanded=true],#dsDialog button.ds-primary,#dsDialog button.ds-primary:hover{background:#086c64;color:#fff;border-color:#086c64}
+#desk b{margin-left:4px;font-variant-numeric:tabular-nums}
+#dsStatus{margin-left:auto;overflow-wrap:anywhere}
+#dsFilters,#dsQueries{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+#dsFilters select,#dsFilters input{max-width:100%;padding:6px 10px;min-width:0}
+#noteQuery{flex:1 1 180px}
+#noteTag{flex:0 1 210px}
+#dsQueries{max-height:300px;overflow:auto}
+.ds-query+.ds-query{margin-top:6px}
+#desk .ds-query button:first-child{flex:1 1 130px;text-align:left;font-weight:600;overflow-wrap:anywhere}
+#desk .ds-query button:last-child{border-color:transparent;background:none;color:var(--muted)}
+.ds-actions{margin-top:10px;gap:5px;white-space:normal}
+.ds-actions button{border-color:var(--line);line-height:1.45;padding:4px 9px}
+.ds-actions button[aria-pressed=true]{background:#fff5dd;color:#855105;border-color:#ead8ac}
+.ds-actions span{border-radius:5px;background:#eaf2f7;font-size:12px;padding:3px 7px;overflow-wrap:anywhere}
+.ds-note{margin-top:6px;background:#fff9ec;color:#604a1b;padding:6px 10px;font-size:13px;border-radius:5px}
+.ds-note div{white-space:pre-wrap;overflow-wrap:anywhere}
+.compare td .ds-actions button{font-size:12px;padding:4px 6px}
+#dsDialog{width:min(620px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:0;color:var(--ink);box-shadow:0 14px 64px #102b3d36;overscroll-behavior:contain}
+#dsDialog::backdrop{background:#0b273e63}
+body:has(#dsDialog[open]){overflow:hidden}
+.ds-heading{padding:14px 20px;border-bottom:1px solid var(--line);background:#f6fafb;justify-content:space-between;flex-wrap:nowrap}
+.ds-heading h2{font-size:18px;margin:0}
+#dsClose{font:24px/1 sans-serif;padding:5px 9px;background:none;border-color:transparent}
+#dsContent{padding:18px 20px 20px;overflow-wrap:anywhere}
+#dsContent p:first-child{margin-top:0}
+.ds-paper{font-weight:600}
+.ds-buttons{margin:14px 0 0}
+#dsContent .ds-buttons:first-child{margin:0 0 12px}
+.ds-buttons button,.ds-buttons select{font-size:14px;padding:7px 13px;max-width:100%}
+.ds-form{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:14px}
+#dsContent label{display:block;font-size:14px;font-weight:600;color:#254657;min-width:0}
+#dsContent input,#dsContent label select,#dsContent textarea{display:block;margin:5px 0;width:100%;min-width:0;font:inherit;font-weight:400}
+#dsContent textarea{resize:vertical;min-height:130px;border-radius:7px;border:1px solid #c2d1da;padding:10px;font:14px/1.65 'Segoe UI','Microsoft YaHei',sans-serif;color:var(--ink)}
+#dsContent textarea:focus-visible{outline:2px solid #68b7ae}
+.ds-related{border-top:1px solid var(--line);padding:10px 0}
+.ds-related button{display:block;padding:0;color:var(--accent);border:none;font-size:14px;font-weight:600;text-align:left;overflow-wrap:anywhere}
+.ds-related button:hover{text-decoration:underline}
+#dsMessage{margin:0;color:#7d4816;font-size:14px}
+#dsMessage:not(:empty){padding:0 20px 16px}
+.ds-point{padding:10px 0;border-top:1px solid var(--line)}
+#plotSection{border-top:1px solid var(--line);padding:10px 16px 14px}
+#closeChart{display:block;margin:6px auto 0}
+@media(max-width:680px){
+ #desk,#plotSection{padding:10px}
+ .ds-tools,#dsFilters,.ds-query{gap:6px}
+ #desk button{font-size:12px;padding:5px 7px}
+ #noteTag,#noteQuery{flex:1 1 45%}
+ #dsStatus{margin-left:0}
+ #dsStatus:empty{display:none}
+ .ds-form{grid-template-columns:1fr}
+ .ds-heading,#dsContent{padding:14px}
+ .ds-buttons button,.ds-buttons select{padding:6px 8px}
+ .ds-actions button{padding:6px 8px}
+ .ds-heading h2{font-size:16px}
+}
