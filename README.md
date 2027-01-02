@@ -7,9 +7,9 @@
 <!-- daily:start -->
 ## 今日新增
 
-北京时间 2027-01-01 · 今日首次收录 **1** 条 · [打开今日新增](https://lswang233.github.io/adc-literature/?mode=today) · [最近 7 天](https://lswang233.github.io/adc-literature/?mode=week)
+北京时间 2027-01-02 · 今日首次收录 **0** 条 · [打开今日新增](https://lswang233.github.io/adc-literature/?mode=today) · [最近 7 天](https://lswang233.github.io/adc-literature/?mode=week)
 
-- JSSC · [A 200\.3\-TOPS/W 616\-State Analog Computing\-in\-Memory Training Core With Multi\-Resolution CT\-DSM Readout for IGZO TFT Synaptic Arrays](<https://ieeexplore.ieee.org/document/11871720/>)
+本次检查没有新收录的题录。可查看最近 7 天的结果。
 
 本次未能更新 知网博士，已保留上次数据。
 
